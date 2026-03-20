@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#07050e"/>
+<title>Vouch Comments Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --p:#7c3aed;--p2:#9d5cf6;--p3:#c084fc;
+  --blk:#07050e;--blk2:#0f0c1a;--blk3:#181228;
+  --wht:#f3eeff;--grey:#6b5e8a;
+  --grn:#22c55e;--red:#ef4444;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--blk);color:var(--wht);font-family:'DM Sans',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.018;pointer-events:none;z-index:0;}
+
+/* ── QUATTRO BAR ── */
+#qbar{
+  width:100%;background:linear-gradient(90deg,#1a0638,#4c1d95,#7c3aed,#4c1d95,#1a0638);
+  background-size:300% 100%;animation:gshift 6s linear infinite;
+  padding:.55rem;text-align:center;z-index:300;position:relative;
+  border-bottom:1px solid rgba(196,132,252,.2);overflow:hidden;}
+@keyframes gshift{0%{background-position:0%}100%{background-position:300%}}
+.qt{font-family:'Syne',sans-serif;font-weight:900;font-size:.78rem;
+  letter-spacing:.42em;text-transform:uppercase;color:#fff;
+  position:relative;display:inline-block;}
+.qt::before,.qt::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;pointer-events:none;}
+.qt::before{color:#ff00ff;animation:qg1 5s infinite;clip-path:polygon(0 15%,100% 15%,100% 38%,0 38%);}
+.qt::after{color:#00ffff;animation:qg2 5s infinite;clip-path:polygon(0 62%,100% 62%,100% 80%,0 80%);}
+@keyframes qg1{0%,91%,100%{opacity:0;transform:none;}92%{opacity:.7;transform:translateX(-3px);}94%{opacity:.5;transform:translateX(3px);}96%{opacity:0;}}
+@keyframes qg2{0%,93%,100%{opacity:0;transform:none;}94%{opacity:.6;transform:translateX(4px);}96%{opacity:.4;transform:translateX(-2px);}98%{opacity:0;}}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 2.5rem;
+  background:rgba(7,5,14,.93);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(124,58,237,.1);}
+
+/* ── LOGO ── */
+.nav-logo{display:flex;align-items:center;gap:.8rem;text-decoration:none;}
+.logo-wrap{position:relative;width:40px;height:40px;flex-shrink:0;}
+.logo-wrap svg{position:absolute;inset:0;width:100%;height:100%;}
+.logo-r{animation:lr 4s infinite;opacity:0;mix-blend-mode:screen;}
+.logo-c{animation:lc 4s infinite;opacity:0;mix-blend-mode:screen;}
+@keyframes lr{0%,89%,100%{opacity:0;transform:none;}90%{opacity:.55;transform:translate(-2px,0);}92%{opacity:.35;transform:translate(2px,0);}94%{opacity:0;}}
+@keyframes lc{0%,91%,100%{opacity:0;transform:none;}92%{opacity:.5;transform:translate(2px,1px);}94%{opacity:.3;}96%{opacity:0;}}
+.nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:.98rem;color:var(--wht);letter-spacing:-.01em;}
+.nav-brand em{font-style:normal;color:var(--p3);}
+.nav-right{display:flex;align-items:center;gap:.7rem;}
+.npill-btn{padding:.4rem 1.2rem;border-radius:100px;font-size:.75rem;font-weight:600;
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.28);
+  color:var(--p3);cursor:pointer;transition:all .2s;}
+.npill-btn:hover{background:rgba(124,58,237,.22);}
+.user-chip{display:flex;align-items:center;gap:.45rem;
+  background:rgba(124,58,237,.09);border:1px solid rgba(124,58,237,.2);
+  border-radius:100px;padding:.3rem .85rem;font-size:.75rem;color:var(--p3);}
+.udot{width:6px;height:6px;background:var(--grn);border-radius:50%;box-shadow:0 0 6px var(--grn);}
+.logout-btn{font-size:.7rem;color:var(--grey);background:none;border:none;cursor:pointer;
+  padding:.28rem .6rem;border-radius:5px;transition:color .2s;}
+.logout-btn:hover{color:var(--red);}
+
+/* ── AUTH OVERLAY ── */
+#authOverlay{position:fixed;inset:0;background:rgba(4,2,10,.97);z-index:600;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(14px);}
+#authOverlay.hidden{display:none;}
+.auth-card{width:100%;max-width:480px;
+  background:var(--blk2);border:1px solid rgba(124,58,237,.2);
+  border-radius:22px 22px 0 0;border-bottom:none;
+  box-shadow:0 -20px 60px rgba(0,0,0,.6);
+  animation:sheetUp .28s cubic-bezier(.34,1.28,.64,1);
+  max-height:92vh;overflow-y:auto;}
+@keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.ac-top{padding:1.8rem 2rem 1.5rem;border-bottom:1px solid rgba(124,58,237,.1);}
+.ac-logo-row{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;}
+.ac-logo-row .brand{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:var(--wht);}
+.ac-logo-row .brand em{font-style:normal;color:var(--p3);}
+.auth-tabs{display:flex;gap:.35rem;background:rgba(0,0,0,.35);padding:.3rem;border-radius:9px;}
+.auth-tab{flex:1;text-align:center;padding:.48rem;border-radius:7px;
+  font-size:.77rem;font-weight:600;cursor:pointer;color:var(--grey);transition:all .2s;}
+.auth-tab.active{background:var(--p);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.35);}
+.ac-body{padding:1.7rem 2rem 2rem;}
+.free-note{display:flex;align-items:flex-start;gap:.55rem;
+  background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.16);
+  border-radius:8px;padding:.7rem .9rem;margin-bottom:1.3rem;
+  font-size:.77rem;color:rgba(74,222,128,.72);line-height:1.55;}
+.af{margin-bottom:1.1rem;}
+.af label{display:block;font-size:.69rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--grey);margin-bottom:.45rem;}
+.af input{width:100%;padding:.82rem 1rem;background:rgba(0,0,0,.45);
+  border:1px solid rgba(124,58,237,.17);border-radius:9px;
+  color:var(--wht);font-family:'DM Sans',sans-serif;font-size:1rem;outline:none;-webkit-appearance:none;
+  transition:border-color .2s,box-shadow .2s;}
+.af input:focus{border-color:var(--p2);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.af input::placeholder{color:rgba(243,238,255,.16);}
+.auth-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--p),var(--p2));
+  color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:.83rem;
+  letter-spacing:.04em;border:none;border-radius:11px;cursor:pointer;
+  box-shadow:0 4px 18px rgba(124,58,237,.35);transition:opacity .2s,transform .15s;}
+.auth-btn:hover{opacity:.9;transform:translateY(-1px);}
+.auth-msg{font-size:.77rem;text-align:center;margin-top:.9rem;min-height:1rem;}
+.auth-msg.err{color:var(--red);}
+.auth-msg.ok{color:var(--grn);}
+.auth-link{font-size:.74rem;color:var(--grey);text-align:center;margin-top:.8rem;cursor:pointer;
+  transition:color .2s;display:block;}
+.auth-link:hover{color:var(--p3);}
+/* Reset pw form */
+#form-reset{display:none;}
+#form-reset.show{display:block;}
+
+/* ── HOW IT WORKS ── */
+#how{padding:5rem 2rem;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(124,58,237,.04) 0%,transparent 100%);}
+.hiw{max-width:1100px;margin:0 auto;}
+.eye{text-align:center;font-size:.67rem;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--p3);margin-bottom:.65rem;}
+.sec-h{font-family:'Syne',sans-serif;font-weight:900;
+  font-size:clamp(1.7rem,4vw,2.8rem);letter-spacing:-.03em;
+  text-align:center;line-height:1.1;margin-bottom:.65rem;}
+.sec-h em{font-style:normal;background:linear-gradient(120deg,var(--p2),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sec-sub{text-align:center;color:rgba(243,238,255,.38);font-size:.91rem;
+  max-width:500px;margin:0 auto 3.5rem;line-height:1.7;}
+
+/* STATS — 5 on one line */
+.stats-row{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:1px;background:rgba(124,58,237,.1);
+  border:1px solid rgba(124,58,237,.1);border-radius:14px;
+  overflow:hidden;margin-bottom:1.8rem;}
+@media(max-width:700px){.stats-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:420px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+.sc{background:var(--blk2);padding:1.4rem 1rem;text-align:center;transition:background .25s;}
+.sc:hover{background:rgba(18,14,32,.7);}
+.sv{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:900;
+  color:var(--p3);line-height:1;margin-bottom:.25rem;}
+.sl{font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);}
+
+/* STATS ACTIONS */
+.stats-actions{display:flex;gap:.8rem;justify-content:center;margin-bottom:4rem;}
+.sa-btn{padding:.75rem 2rem;border-radius:10px;font-family:'Syne',sans-serif;
+  font-weight:700;font-size:.8rem;letter-spacing:.04em;cursor:pointer;transition:all .22s;}
+.sa-primary{background:linear-gradient(135deg,var(--p),var(--p2));
+  color:#fff;border:none;box-shadow:0 4px 18px rgba(124,58,237,.35);}
+.sa-primary:hover{box-shadow:0 8px 28px rgba(124,58,237,.5);transform:translateY(-2px);}
+.sa-ghost{background:transparent;color:var(--p3);
+  border:1px solid rgba(124,58,237,.3);}
+.sa-ghost:hover{background:rgba(124,58,237,.1);border-color:var(--p2);}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.3rem;}
+.step-card{background:var(--blk2);border:1px solid rgba(124,58,237,.09);
+  border-radius:13px;padding:1.7rem;position:relative;overflow:hidden;
+  transition:border-color .3s,transform .25s;}
+.step-card:hover{border-color:rgba(124,58,237,.28);transform:translateY(-3px);}
+.step-card::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 0 0,rgba(124,58,237,.07),transparent 60%);
+  opacity:0;transition:opacity .3s;}
+.step-card:hover::after{opacity:1;}
+.snb{width:30px;height:30px;background:rgba(124,58,237,.14);
+  border:1px solid rgba(124,58,237,.28);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:.78rem;color:var(--p3);
+  margin-bottom:1rem;}
+.step-card h4{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;
+  margin-bottom:.45rem;letter-spacing:-.01em;}
+.step-card p{font-size:.8rem;color:rgba(243,238,255,.38);line-height:1.65;}
+
+/* ── TOOL SECTION ── */
+#tool{padding:3rem 2rem 5rem;max-width:900px;margin:0 auto;}
+.tool-eye{text-align:center;font-size:.67rem;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--p3);margin-bottom:.65rem;}
+.tool-h{font-family:'Syne',sans-serif;font-weight:900;
+  font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.03em;
+  text-align:center;margin-bottom:2.5rem;}
+.tool-h em{font-style:normal;background:linear-gradient(120deg,var(--p2),var(--p3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tool-card{background:var(--blk2);border:1px solid rgba(124,58,237,.14);
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 30px 60px rgba(0,0,0,.45);}
+.tc-bar{background:rgba(124,58,237,.04);border-bottom:1px solid rgba(124,58,237,.09);
+  padding:.85rem 1.5rem;display:flex;align-items:center;gap:.4rem;}
+.tcd{width:10px;height:10px;border-radius:50%;}
+.tcd1{background:#ff5f57;}.tcd2{background:#febc2e;}.tcd3{background:#28c840;}
+.tc-lbl{font-size:.7rem;color:var(--grey);margin-left:.3rem;letter-spacing:.03em;}
+.tc-body{padding:1.7rem;}
+
+/* FREE STRIP */
+.free-strip{display:flex;align-items:center;gap:.5rem;
+  background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.16);
+  border-radius:8px;padding:.52rem .9rem;margin-bottom:1.4rem;
+  font-size:.75rem;color:#fbbf24;line-height:1;}
+.free-strip svg{width:11px;height:11px;flex-shrink:0;}
+
+/* COUNTRY TOGGLE */
+.row-btw{display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.7rem;margin-bottom:1.4rem;}
+.fl{font-size:.69rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--grey);}
+.ctog-wrap{display:flex;background:rgba(0,0,0,.32);border-radius:100px;
+  padding:.26rem;gap:.22rem;}
+.ctog{padding:.36rem .95rem;border-radius:100px;font-size:.77rem;font-weight:600;
+  cursor:pointer;color:var(--grey);transition:all .2s;
+  display:flex;align-items:center;gap:.32rem;}
+.ctog.active{background:var(--p);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.38);}
+
+/* NICHE / TONE PILLS */
+.pill-row{display:flex;flex-wrap:wrap;gap:.42rem;margin-bottom:1.4rem;}
+.npill{padding:.4rem .95rem;border-radius:100px;font-size:.75rem;font-weight:500;
+  border:1px solid rgba(124,58,237,.16);color:var(--grey);
+  cursor:pointer;transition:all .2s;background:transparent;user-select:none;}
+.npill:hover{border-color:rgba(196,132,252,.35);color:var(--p3);}
+.npill.active{background:rgba(124,58,237,.17);border-color:var(--p2);color:var(--p3);}
+.npill[data-niche="Caption Method"].active{
+  background:rgba(236,72,153,.13);border-color:#ec4899;color:#f472b6;}
+.tpill{padding:.36rem .88rem;border-radius:8px;font-size:.73rem;font-weight:500;
+  border:1px solid rgba(124,58,237,.14);color:var(--grey);
+  cursor:pointer;transition:all .2s;background:transparent;}
+.tpill:hover{border-color:rgba(196,132,252,.32);color:var(--p3);}
+.tpill.active{background:rgba(124,58,237,.15);border-color:var(--p2);color:var(--p3);}
+
+/* CAPTION METHOD BLOCK */
+.caption-block{
+  display:none;
+  background:rgba(236,72,153,.06);border:1px solid rgba(236,72,153,.18);
+  border-radius:12px;padding:1.2rem 1.3rem;margin-bottom:1.3rem;}
+.caption-block.show{display:block;}
+.caption-beta{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);
+  border-radius:6px;padding:.25rem .7rem;font-size:.66rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;margin-bottom:.85rem;}
+.caption-beta::before{content:'⚠';font-size:.7rem;}
+.caption-block .cb-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;
+  color:#f472b6;margin-bottom:.45rem;}
+.caption-block .cb-desc{font-size:.78rem;color:rgba(244,114,182,.6);line-height:1.6;margin-bottom:1rem;}
+
+/* TABS */
+.tabs{display:flex;gap:.35rem;background:rgba(0,0,0,.28);
+  padding:.3rem;border-radius:11px;margin-bottom:1.4rem;}
+.tab{flex:1;padding:.55rem;text-align:center;font-size:.76rem;font-weight:500;
+  border-radius:8px;cursor:pointer;transition:all .2s;color:var(--grey);}
+.tab.active{background:var(--p);color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.32);}
+
+/* INPUTS */
+.ig{margin-bottom:1.25rem;}
+.ig-label{display:block;font-size:.69rem;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--grey);margin-bottom:.48rem;}
+.ig-label span{font-size:.68rem;text-transform:none;letter-spacing:0;font-weight:400;color:var(--grey);}
+textarea,input[type=text],input[type=password],select{
+  width:100%;background:rgba(0,0,0,.38);
+  border:1px solid rgba(124,58,237,.15);border-radius:10px;
+  padding:.82rem 1rem;color:var(--wht);font-family:'DM Sans',sans-serif;
+  font-size:1rem;outline:none;resize:none;-webkit-appearance:none;
+  transition:border-color .2s,box-shadow .2s;}
+textarea:focus,input:focus,select:focus{
+  border-color:var(--p2);box-shadow:0 0 0 3px rgba(124,58,237,.09);}
+textarea::placeholder,input::placeholder{color:rgba(243,238,255,.16);}
+select{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239d5cf6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .9rem center;}
+select option{background:#0f0c1a;}
+
+/* GEN BUTTON */
+.gen-btn{width:100%;padding:1rem;min-height:52px;
+  background:linear-gradient(135deg,#6d28d9,#9d5cf6);
+  color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:.87rem;
+  letter-spacing:.04em;border:none;border-radius:12px;cursor:pointer;
+  box-shadow:0 4px 22px rgba(124,58,237,.38);
+  transition:box-shadow .2s,transform .15s,opacity .2s;}
+.gen-btn:hover:not(:disabled){box-shadow:0 8px 30px rgba(124,58,237,.52);transform:translateY(-2px);}
+.gen-btn:disabled{opacity:.38;cursor:not-allowed;transform:none;}
+
+/* LOCK BANNER */
+.lock-banner{display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.8rem;
+  background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.2);
+  border-radius:12px;padding:1.1rem 1.3rem;margin-top:1.3rem;}
+.lock-banner
+/* X close button */
+.sheet-close{
+  position:absolute;top:1rem;right:1rem;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(107,94,138,.15);border:none;
+  color:var(--grey);font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  z-index:10;
+}
+.sheet-close:active{background:rgba(107,94,138,.3);color:var(--wht);}
+/* Sheet handle */
+.sheet-handle{
+  width:36px;height:4px;background:rgba(124,58,237,.3);
+  border-radius:2px;margin:12px auto 0;
+}
+
+/* STATS scrollable on mobile */
+.stats-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -1.2rem 0;padding:0 1.2rem;}
+.stats-row{min-width:500px;}
+.hidden{display:none!important;}
+.lock-txt{font-size:.83rem;color:rgba(243,238,255,.52);}
+.lock-txt strong{color:var(--p3);}
+.lock-cta{padding:.52rem 1.3rem;background:var(--p);color:#fff;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.75rem;
+  border:none;border-radius:8px;cursor:pointer;transition:all .2s;}
+.lock-cta:hover{background:var(--p2);box-shadow:0 4px 14px rgba(124,58,237,.4);}
+
+/* LOADING */
+.loading{display:none;text-align:center;padding:2.5rem;}
+.loading.show{display:block;}
+.spinner{width:28px;height:28px;margin:0 auto .75rem;
+  border:2px solid rgba(124,58,237,.1);border-top-color:var(--p2);
+  border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading p{font-size:.78rem;color:var(--grey);letter-spacing:.05em;}
+
+/* RESULTS */
+.results-area{display:none;margin-top:1.7rem;}
+.results-area.show{display:block;}
+.res-hdr{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.85rem;flex-wrap:wrap;gap:.5rem;}
+.res-lbl{font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--p3);font-weight:700;}
+.res-acts{display:flex;gap:.38rem;}
+.act-btn{padding:.28rem .75rem;border-radius:6px;font-size:.7rem;font-weight:500;
+  border:1px solid rgba(124,58,237,.16);background:transparent;
+  color:var(--p3);cursor:pointer;transition:background .2s;}
+.act-btn:hover{background:rgba(124,58,237,.12);}
+.comment-list{display:flex;flex-direction:column;gap:.58rem;}
+.ci{background:rgba(0,0,0,.26);border:1px solid rgba(124,58,237,.08);
+  border-radius:9px;padding:.85rem .95rem;
+  display:flex;align-items:flex-start;gap:.6rem;
+  transition:border-color .2s,background .2s;}
+.ci:hover{border-color:rgba(124,58,237,.22);background:rgba(124,58,237,.04);}
+.ci-text{flex:1;font-size:.87rem;line-height:1.65;color:rgba(243,238,255,.8);}
+.ci-copy{flex-shrink:0;background:none;border:none;color:rgba(107,94,138,.45);
+  cursor:pointer;padding:.18rem;transition:color .2s;margin-top:1px;}
+.ci-copy:hover{color:var(--p3);}
+
+/* CHAT */
+.chat-section{margin-top:1.7rem;border-top:1px solid rgba(124,58,237,.07);padding-top:1.4rem;}
+.chat-lbl{font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--grey);margin-bottom:.7rem;
+  display:flex;align-items:center;gap:.55rem;}
+.chat-lbl::after{content:'';flex:1;height:1px;background:rgba(124,58,237,.07);}
+.chat-row{display:flex;gap:.45rem;}
+.chat-input{flex:1;padding:.7rem 1rem;background:rgba(0,0,0,.32);
+  border:1px solid rgba(124,58,237,.13);border-radius:9px;
+  color:var(--wht);font-family:'DM Sans',sans-serif;font-size:.85rem;
+  outline:none;transition:border-color .2s;}
+.chat-input:focus{border-color:var(--p2);}
+.chat-input::placeholder{color:rgba(243,238,255,.15);}
+.chat-send{padding:.7rem 1.1rem;background:rgba(124,58,237,.16);
+  border:1px solid rgba(124,58,237,.26);border-radius:9px;
+  color:var(--p3);font-size:.78rem;font-weight:600;
+  cursor:pointer;transition:all .2s;white-space:nowrap;}
+.chat-send:hover{background:rgba(124,58,237,.28);}
+.chat-hints{margin-top:.55rem;display:flex;flex-wrap:wrap;gap:.35rem;}
+.hchip{font-size:.68rem;color:rgba(243,238,255,.18);cursor:pointer;
+  padding:.22rem .6rem;border-radius:5px;
+  border:1px solid rgba(124,58,237,.09);transition:all .2s;}
+.hchip:hover{color:var(--p3);border-color:rgba(124,58,237,.22);}
+
+/* ── COMING SOON ── */
+#coming-soon{padding:6rem 2rem;border-top:1px solid rgba(124,58,237,.09);}
+.cs-inner{max-width:1100px;margin:0 auto;}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+  gap:1.4rem;margin-top:3.5rem;}
+.cs-card{background:var(--blk2);border:1px solid rgba(124,58,237,.09);
+  border-radius:18px;padding:1.9rem;position:relative;overflow:hidden;
+  transition:border-color .35s,transform .3s;}
+.cs-card:hover{transform:translateY(-4px);}
+.cs-card::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(124,58,237,.07),transparent 70%);
+  opacity:0;transition:opacity .35s;}
+.cs-card:hover::before{opacity:1;}
+.cs-badge{display:inline-flex;align-items:center;gap:.38rem;
+  border-radius:100px;padding:.28rem .8rem;
+  font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:1.3rem;}
+.cs-badge .bd{width:5px;height:5px;border-radius:50%;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.cs-icon{font-size:1.9rem;margin-bottom:.9rem;}
+.cs-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;
+  margin-bottom:.55rem;letter-spacing:-.02em;line-height:1.2;}
+.cs-desc{font-size:.8rem;color:rgba(243,238,255,.35);line-height:1.7;}
+.cs-glow{position:absolute;bottom:-50px;right:-50px;
+  width:130px;height:130px;border-radius:50%;filter:blur(65px);opacity:.07;}
+
+/* Card-specific colours */
+.cs-card:nth-child(1){border-color:rgba(124,58,237,.09);}
+.cs-card:nth-child(1):hover{border-color:rgba(124,58,237,.28);}
+.cs-card:nth-child(1) .cs-badge{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);color:var(--p3);}
+.cs-card:nth-child(1) .cs-badge .bd{background:var(--p3);}
+.cs-card:nth-child(1) .cs-glow{background:#7c3aed;}
+
+.cs-card:nth-child(2){border-color:rgba(236,72,153,.08);}
+.cs-card:nth-child(2):hover{border-color:rgba(236,72,153,.28);}
+.cs-card:nth-child(2) .cs-badge{background:rgba(236,72,153,.09);border:1px solid rgba(236,72,153,.2);color:#f472b6;}
+.cs-card:nth-child(2) .cs-badge .bd{background:#f472b6;}
+.cs-card:nth-child(2) .cs-glow{background:#ec4899;}
+
+.cs-card:nth-child(3){border-color:rgba(245,158,11,.08);}
+.cs-card:nth-child(3):hover{border-color:rgba(245,158,11,.26);}
+.cs-card:nth-child(3) .cs-badge{background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.2);color:#fbbf24;}
+.cs-card:nth-child(3) .cs-badge .bd{background:#fbbf24;}
+.cs-card:nth-child(3) .cs-glow{background:#f59e0b;}
+
+.cs-card:nth-child(4){border-color:rgba(6,182,212,.08);}
+.cs-card:nth-child(4):hover{border-color:rgba(6,182,212,.24);}
+.cs-card:nth-child(4) .cs-badge{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.18);color:#22d3ee;}
+.cs-card:nth-child(4) .cs-badge .bd{background:#22d3ee;}
+.cs-card:nth-child(4) .cs-glow{background:#06b6d4;}
+
+.cs-card:nth-child(5){border-color:rgba(34,197,94,.08);}
+.cs-card:nth-child(5):hover{border-color:rgba(34,197,94,.24);}
+.cs-card:nth-child(5) .cs-badge{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18);color:#4ade80;}
+.cs-card:nth-child(5) .cs-badge .bd{background:#4ade80;}
+.cs-card:nth-child(5) .cs-glow{background:#22c55e;}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(124,58,237,.07);
+  padding:1.8rem 2.5rem;display:flex;
+  justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;}
+footer p{font-size:.7rem;color:rgba(243,238,255,.16);letter-spacing:.04em;}
+.foot-links{display:flex;gap:1.4rem;}
+.foot-links a{font-size:.7rem;color:rgba(243,238,255,.16);text-decoration:none;transition:color .2s;}
+.foot-links a:hover{color:var(--p3);}
+
+/* DIVIDER */
+.hdiv{height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.18),transparent);margin:0 3rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:9999;white-space:nowrap;
+  background:var(--blk3);border:1px solid rgba(124,58,237,.22);
+  border-radius:9px;padding:.72rem 1.2rem;font-size:.78rem;color:var(--p3);
+  transform:translateY(80px);opacity:0;transition:transform .28s,opacity .28s;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* FADE-IN */
+.fi{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease;}
+.fi.vis{opacity:1;transform:none;}
+
+/* X close button */
+.sheet-close{
+  position:absolute;top:1rem;right:1rem;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(107,94,138,.15);border:none;
+  color:var(--grey);font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  z-index:10;
+}
+.sheet-close:active{background:rgba(107,94,138,.3);color:var(--wht);}
+/* Sheet handle */
+.sheet-handle{
+  width:36px;height:4px;background:rgba(124,58,237,.3);
+  border-radius:2px;margin:12px auto 0;
+}
+
+/* STATS scrollable on mobile */
+.stats-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -1.2rem 0;padding:0 1.2rem;}
+.stats-row{min-width:500px;}
+.hidden{display:none!important;}
+
+/* DROPDOWN */
+.nav-dropdown{position:relative;}
+.dropdown-menu{
+  position:absolute;top:calc(100% + .6rem);right:0;
+  background:var(--blk2);border:1px solid rgba(124,58,237,.2);
+  border-radius:12px;padding:.4rem;min-width:215px;
+  box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 30px rgba(124,58,237,.08);
+  z-index:300;animation:dropIn .15s ease;}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+.drop-item{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.68rem .9rem;border-radius:8px;cursor:pointer;
+  font-size:.82rem;color:rgba(243,238,255,.7);
+  transition:background .15s,color .15s;}
+.drop-item:hover{background:rgba(124,58,237,.12);color:var(--wht);}
+.drop-dev{color:var(--p3);}
+.drop-dev:hover{background:rgba(124,58,237,.18);}
+.drop-icon{font-size:1rem;width:20px;text-align:center;}
+.drop-divider{height:1px;background:rgba(124,58,237,.1);margin:.3rem .4rem;}
+
+/* ADMIN LOGIN OVERLAY */
+#adminOverlay{position:fixed;inset:0;background:rgba(4,2,10,.97);z-index:700;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(14px);}
+#adminOverlay.hidden{display:none;}
+.admin-login-card{
+  width:100%;max-width:360px;margin:1rem;
+  background:var(--blk2);border:1px solid rgba(124,58,237,.22);
+  border-radius:22px;overflow:hidden;
+  box-shadow:0 60px 100px rgba(0,0,0,.8);}
+.alc-top{
+  padding:1.5rem 2rem 1.3rem;
+  border-bottom:1px solid rgba(124,58,237,.1);
+  display:flex;align-items:center;justify-content:space-between;}
+.alc-title{font-family:"Syne",sans-serif;font-weight:800;font-size:.95rem;
+  display:flex;align-items:center;gap:.6rem;}
+.dev-badge{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);
+  border-radius:6px;padding:.2rem .6rem;font-size:.62rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--p3);}
+.alc-close{background:none;border:none;color:var(--grey);cursor:pointer;
+  font-size:1.2rem;transition:color .2s;padding:.2rem;line-height:1;}
+.alc-close:hover{color:var(--wht);}
+.alc-body{padding:1.7rem 2rem 2rem;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- QUATTRO BAR -->
+<div id="qbar">
+  <span class="qt" data-t="✦ quattro squad on top ✦">✦ quattro squad on top ✦</span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <!-- LOGO: stylized speech bubble with checkmark -->
+    <div class="logo-wrap">
+      <!-- main -->
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#4c1d95"/>
+        <rect x="1" y="1" width="38" height="38" rx="9.5" stroke="url(#lg)" stroke-opacity=".4"/>
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+        <!-- speech bubble body -->
+        <path d="M8 11C8 9.34 9.34 8 11 8H29C30.66 8 32 9.34 32 11V23C32 24.66 30.66 26 29 26H22L17 32V26H11C9.34 26 8 24.66 8 23V11Z" fill="url(#lg2)" opacity=".9"/>
+        <defs>
+          <linearGradient id="lg2" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#9d5cf6"/>
+            <stop offset="100%" stop-color="#6d28d9"/>
+          </linearGradient>
+        </defs>
+        <!-- checkmark -->
+        <path d="M14 17L18.5 21.5L26 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <!-- red ghost -->
+      <svg class="logo-r" viewBox="0 0 40 40" fill="none">
+        <path d="M14 17L18.5 21.5L26 13" stroke="#ff0044" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <!-- cyan ghost -->
+      <svg class="logo-c" viewBox="0 0 40 40" fill="none">
+        <path d="M8 11C8 9.34 9.34 8 11 8H29C30.66 8 32 9.34 32 11V23C32 24.66 30.66 26 29 26H22L17 32V26H11C9.34 26 8 24.66 8 23V11Z" fill="#00ffcc" opacity=".25"/>
+      </svg>
+    </div>
+    <span class="nav-brand">Vouch <em>Comments</em></span>
+  </a>
+  <div class="nav-right">
+    <div id="userChip" class="user-chip hidden">
+      <div class="udot"></div><span id="uName">user</span>
+    </div>
+    <div class="nav-dropdown" id="navDropdown">
+      <button class="npill-btn" id="authBtn" onclick="toggleDropdown()">
+        Log In <span style="font-size:.6rem;margin-left:.2rem;opacity:.7;">▾</span>
+      </button>
+      <div class="dropdown-menu hidden" id="dropMenu">
+        <div class="drop-item" onclick="openAuth('login');closeDropdown()">
+          <span class="drop-icon">👤</span>
+          <span>Log in as User</span>
+        </div>
+        <div class="drop-divider"></div>
+        <div class="drop-item drop-dev" onclick="openAdminLogin();closeDropdown()">
+          <span class="drop-icon">⚙️</span>
+          <span>Developer Login</span>
+        </div>
+      </div>
+    </div>
+    <button id="logoutBtn" class="logout-btn hidden" onclick="doLogout()">Sign out</button>
+  </div>
+</nav>
+
+<!-- AUTH OVERLAY -->
+<div id="authOverlay" class="hidden" onclick="handleOverlayClick(event,'authOverlay')">
+  <div class="auth-card">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeAuth()" aria-label="Close">✕</button>
+    <div class="ac-top">
+      <div class="ac-logo-row">
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#4c1d95"/>
+          <path d="M8 11C8 9.34 9.34 8 11 8H29C30.66 8 32 9.34 32 11V23C32 24.66 30.66 26 29 26H22L17 32V26H11C9.34 26 8 24.66 8 23V11Z" fill="#7c3aed" opacity=".9"/>
+          <path d="M14 17L18.5 21.5L26 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="brand">Vouch <em>Comments</em></div>
+      </div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="atab-li" onclick="switchAuthTab('login')">Log In</div>
+        <div class="auth-tab" id="atab-reg" onclick="switchAuthTab('register')">Sign Up</div>
+        <div class="auth-tab" id="atab-rst" onclick="switchAuthTab('reset')">Reset PW</div>
+      </div>
+    </div>
+    <div class="ac-body">
+
+      <!-- LOGIN -->
+      <div id="form-login">
+        <div class="af"><label>Username</label><input type="text" id="li-u" placeholder="your username" autocomplete="username"/></div>
+        <div class="af"><label>Password</label><input type="password" id="li-p" placeholder="••••••••" autocomplete="current-password"/></div>
+        <button class="auth-btn" onclick="doLogin()">Log In →</button>
+        <span class="auth-link" onclick="switchAuthTab('reset')">Forgot password? Reset it →</span>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="form-register" class="hidden">
+        <div class="free-note">
+          <svg width="13" height="13" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+          1 free generation included. Sign up for unlimited access.
+        </div>
+        <div class="af"><label>Username</label><input type="text" id="reg-u" placeholder="choose a username" autocomplete="username"/></div>
+        <div class="af"><label>Password</label><input type="password" id="reg-p" placeholder="min 6 characters" autocomplete="new-password"/></div>
+        <div class="af"><label>Confirm Password</label><input type="password" id="reg-p2" placeholder="repeat password" autocomplete="new-password"/></div>
+        <button class="auth-btn" onclick="doRegister()">Create Free Account →</button>
+      </div>
+
+      <!-- RESET PASSWORD -->
+      <div id="form-reset" class="hidden">
+        <p style="font-size:.8rem;color:rgba(243,238,255,.45);line-height:1.6;margin-bottom:1.2rem;">Enter your username and set a new password. No email needed.</p>
+        <div class="af"><label>Username</label><input type="text" id="rst-u" placeholder="your username"/></div>
+        <div class="af"><label>New Password</label><input type="password" id="rst-p" placeholder="new password (min 6 characters)"/></div>
+        <div class="af"><label>Confirm New Password</label><input type="password" id="rst-p2" placeholder="repeat new password"/></div>
+        <button class="auth-btn" onclick="doReset()">Set New Password →</button>
+        <span class="auth-link" onclick="switchAuthTab('login')">← Back to login</span>
+      </div>
+
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN LOGIN OVERLAY ── -->
+<div id="adminOverlay" class="hidden" onclick="handleOverlayClick(event,'adminOverlay')">
+  <div class="admin-login-card">
+    <div class="alc-top">
+      <div class="alc-title">
+        ⚙️ Developer
+        <span class="dev-badge">Admin</span>
+      </div>
+      <button class="alc-close" onclick="closeAdminLogin()">✕</button>
+    </div>
+    <div class="alc-body">
+      <div class="af"><label>Password</label>
+        <input type="password" id="admin-p" placeholder="admin password"
+          onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+      </div>
+      <button class="auth-btn" onclick="doAdminLogin()">Enter Panel →</button>
+      <div class="auth-msg" id="adminMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="hiw">
+    <p class="eye">// How It Works</p>
+    <h2 class="sec-h">Built for <em>Real Results</em></h2>
+    <p class="sec-sub">Paste your hook, pick your niche and tone. The AI generates comments that blend into any TikTok feed — zero AI smell, every time.</p>
+
+    <!-- 5 STATS ON ONE LINE -->
+    <div class="stats-row fi" id="statsRow">
+      <div class="sc"><div class="sv" id="s1">0</div><div class="sl">Comments<br/>Generated</div></div>
+      <div class="sc"><div class="sv" id="s2">0</div><div class="sl">Average<br/>CTR Boost</div></div>
+      <div class="sc"><div class="sv" id="s3">0</div><div class="sl">Human-Like<br/>Score</div></div>
+      <div class="sc"><div class="sv" id="s4">0</div><div class="sl">Niches<br/>Supported</div></div>
+      <div class="sc"><div class="sv" id="s5">0</div><div class="sl">Repeat<br/>Rate</div></div>
+    </div>
+
+    <!-- ACTIONS UNDER STATS -->
+    <div class="stats-actions">
+      <button class="sa-btn sa-primary" onclick="document.getElementById('tool').scrollIntoView({behavior:'smooth'})">Get Started Free →</button>
+      <button class="sa-btn sa-ghost" onclick="document.getElementById('coming-soon').scrollIntoView({behavior:'smooth'})">What's Next ↓</button>
+    </div>
+
+    <!-- STEPS -->
+    <div class="steps-grid fi">
+      <div class="step-card"><div class="snb">01</div><h4>Paste your video hook</h4><p>Drop in the opening line. The AI reads the context and adapts every comment to that exact video.</p></div>
+      <div class="step-card"><div class="snb">02</div><h4>Pick niche and tone</h4><p>6 niches, 5 tone profiles. Gen Z? Mom energy? Skeptical? It writes to that exact audience.</p></div>
+      <div class="step-card"><div class="snb">03</div><h4>Generate and copy</h4><p>Get 8-10 fully unique, natural-feeling comments. Copy individually or grab them all in one click.</p></div>
+      <div class="step-card"><div class="snb">04</div><h4>Refine with Chat Mode</h4><p>"Make them more aggressive" / "more like the 3rd one" — the AI rewrites the whole batch live.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="hdiv"></div>
+
+<!-- ── TOOL ── -->
+<section id="tool">
+  <p class="tool-eye">// The Tool</p>
+  <h2 class="tool-h">Your <em>Comment Engine</em></h2>
+
+  <div class="tool-card">
+    <div class="tc-bar">
+      <div class="tcd tcd1"></div><div class="tcd tcd2"></div><div class="tcd tcd3"></div>
+      <span class="tc-lbl">vouch-comments-mastery — engine v4.0</span>
+    </div>
+    <div class="tc-body">
+
+      <div id="freeStrip" class="free-strip">
+        <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        <span>You have <strong id="freeCount">1</strong> free generation — log in for unlimited</span>
+      </div>
+
+      <!-- COUNTRY -->
+      <div class="row-btw">
+        <span class="fl">Region</span>
+        <div class="ctog-wrap">
+          <div class="ctog active" id="tog-usa" onclick="setCountry('usa')">🇺🇸 USA</div>
+          <div class="ctog" id="tog-uk" onclick="setCountry('uk')">🇬🇧 UK</div>
+        </div>
+      </div>
+
+      <!-- NICHE -->
+      <div class="ig">
+        <span class="ig-label">Niche</span>
+        <div class="pill-row">
+          <div class="npill active" data-niche="Student Discount" onclick="setNiche(this)">🎓 Student Discount</div>
+          <div class="npill" data-niche="Caption Method" onclick="setNiche(this)">📖 Caption Method</div>
+          <div class="npill" data-niche="Ex Employee" onclick="setNiche(this)">👤 Ex Employee</div>
+          <div class="npill" data-niche="Retail Corporations" onclick="setNiche(this)">🏪 Retail Corps</div>
+          <div class="npill" data-niche="Mom Content" onclick="setNiche(this)">👩‍👧 Mom Content</div>
+          <div class="npill" data-niche="Promo Codes" onclick="setNiche(this)">🏷️ Promo Codes</div>
+        </div>
+      </div>
+
+      <!-- CAPTION METHOD BLOCK -->
+      <div class="caption-block" id="captionBlock">
+        <div class="caption-beta">Beta — improving soon</div>
+        <div class="cb-title">Caption Method Mode</div>
+        <div class="cb-desc">Tell the AI what the offer/story is about and it will generate story-time engagement comments — lazy reader reactions, emotional hooks, curiosity triggers. No long text needed from you.</div>
+        <div class="ig" style="margin-bottom:.9rem;">
+          <span class="ig-label">What is the offer or story about? *</span>
+          <textarea id="captionOffer" rows="2" placeholder='e.g. "A girl who got her Starbucks bill down from $8 to $0.80 using a student trick she found"'></textarea>
+        </div>
+        <div class="ig" style="margin-bottom:0;">
+          <span class="ig-label">Emotional angle <span>(optional)</span></span>
+          <input type="text" id="captionAngle" placeholder='e.g. "shock / disbelief / relatable struggle"'/>
+        </div>
+      </div>
+
+      <!-- TONE -->
+      <div class="ig">
+        <span class="ig-label">Audience Tone</span>
+        <div class="tone-pills pill-row">
+          <div class="tpill active" data-tone="gen-z">Gen Z</div>
+          <div class="tpill" data-tone="mom">Mom Energy</div>
+          <div class="tpill" data-tone="hustle">Hustle Bro</div>
+          <div class="tpill" data-tone="skeptic">Skeptic → Believer</div>
+          <div class="tpill" data-tone="hype">Pure Hype</div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active" data-tab="gen" onclick="switchTab('gen',this)">✦ Generate</div>
+        <div class="tab" data-tab="improve" onclick="switchTab('improve',this)">✎ Improve Mine</div>
+      </div>
+
+      <!-- GEN TAB -->
+      <div id="tab-gen">
+        <div class="ig" id="hookGenGroup">
+          <span class="ig-label">Video Hook *</span>
+          <textarea id="hookGen" rows="2" placeholder='e.g. "I tried the Starbucks student 90% discount as a joke and... 😭😭"'></textarea>
+        </div>
+        <div class="ig">
+          <span class="ig-label">Reference Comments <span>(optional — paste real TikTok comments to match style)</span></span>
+          <textarea id="refGen" rows="3" placeholder="Paste 3-5 real comments from similar TikTok videos here..."></textarea>
+        </div>
+      </div>
+
+      <!-- IMPROVE TAB -->
+      <div id="tab-improve" class="hidden">
+        <div class="ig">
+          <span class="ig-label">Video Hook / Context *</span>
+          <textarea id="hookImprove" rows="2" placeholder='e.g. "POV: I found out my ex manager gave us 40% off after quitting..."'></textarea>
+        </div>
+        <div class="ig">
+          <span class="ig-label">Your Draft Comments * <span>(one per line)</span></span>
+          <textarea id="draftComments" rows="5" placeholder="tried it and worked&#10;where do i sign up&#10;this seems fake ngl&#10;anyone else tried this"></textarea>
+        </div>
+      </div>
+
+      <button class="gen-btn" id="genBtn" onclick="handleGenerate()">✦ Generate Comments</button>
+
+      <div id="lockBanner" class="lock-banner hidden">
+        <div class="lock-txt">🔒 Free generation used. <strong>Create a free account</strong> for unlimited.</div>
+        <button class="lock-cta" onclick="openAuth('register')">Sign Up Free →</button>
+      </div>
+
+      <div class="loading" id="loadingArea">
+        <div class="spinner"></div>
+        <p>Generating comments...</p>
+      </div>
+
+      <div class="results-area" id="resultsArea">
+        <div class="res-hdr">
+          <span class="res-lbl">✦ Comments Ready</span>
+          <div class="res-acts">
+            <button class="act-btn" onclick="copyAll()">Copy All</button>
+            <button class="act-btn" onclick="handleGenerate()">Regenerate</button>
+          </div>
+        </div>
+        <div class="comment-list" id="commentList"></div>
+        <div class="chat-section">
+          <div class="chat-lbl">Chat Mode</div>
+          <div class="chat-row">
+            <input class="chat-input" id="chatInput" type="text"
+              placeholder='"make 10 like this" / "more aggressive" / "more like #3"'
+              onkeydown="if(event.key==='Enter')sendChat()"/>
+            <button class="chat-send" onclick="sendChat()">Send →</button>
+          </div>
+          <div class="chat-hints">
+            <span class="hchip" onclick="pc('make 10 more like this')">make 10 more</span>
+            <span class="hchip" onclick="pc('more skeptical energy')">more skeptical</span>
+            <span class="hchip" onclick="pc('more like the 3rd one')">like #3</span>
+            <span class="hchip" onclick="pc('way shorter and more casual')">shorter + casual</span>
+            <span class="hchip" onclick="pc('add more emojis')">more emojis</span>
+            <span class="hchip" onclick="pc('make them funnier')">funnier</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="hdiv"></div>
+
+<!-- ── COMING SOON ── -->
+<section id="coming-soon">
+  <div class="cs-inner">
+    <p class="eye">// Coming Soon</p>
+    <h2 class="sec-h" style="text-align:center;">What's <em>Next</em></h2>
+    <p class="sec-sub" style="text-align:center;max-width:500px;margin:0 auto;">The full Quattro Squad toolkit is in development. Members get early access to everything below.</p>
+    <div class="cs-grid fi">
+      <div class="cs-card">
+        <div class="cs-badge"><span class="bd"></span> Coming Soon</div>
+        <div class="cs-icon">📈</div>
+        <h3 class="cs-title">Landing Page Generator</h3>
+        <p class="cs-desc">AI builds full high-converting landing pages tuned for EPC and CTR. Input your offer, get a deploy-ready page with angles, headlines, and CTAs optimized for your audience.</p>
+        <div class="cs-glow"></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-badge"><span class="bd"></span> Coming Soon</div>
+        <div class="cs-icon">🎯</div>
+        <h3 class="cs-title">Angle Generator</h3>
+        <p class="cs-desc">Stop guessing video angles. Paste your offer and get 10-20 proven content angles — emotional hooks, curiosity plays, authority angles, controversy triggers. Fresh every time.</p>
+        <div class="cs-glow"></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-badge"><span class="bd"></span> Coming Soon</div>
+        <div class="cs-icon">🗂️</div>
+        <h3 class="cs-title">150+ Offer Database</h3>
+        <p class="cs-desc">Over 150 curated offers across student discounts, retail, cashback and promo codes — pre-vetted, pre-researched, ready to promote. No more hunting. Just pick and go.</p>
+        <div class="cs-glow"></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-badge"><span class="bd"></span> Coming Soon</div>
+        <div class="cs-icon">🎙️</div>
+        <h3 class="cs-title">Voice Over Printing</h3>
+        <p class="cs-desc">Generate ready-to-record voice over scripts for TikTok, Reels, and Shorts. Written in the exact tone of your niche and angle. Paste your hook, get a full VO script in seconds.</p>
+        <div class="cs-glow"></div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-badge"><span class="bd"></span> Coming Soon</div>
+        <div class="cs-icon">🎬</div>
+        <h3 class="cs-title">AI Slideshow Printing</h3>
+        <p class="cs-desc">Turn any offer or angle into a full slide-by-slide content plan. Text, pacing, and emotional beats for each slide — ready to film without thinking about structure.</p>
+        <div class="cs-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Vouch Comments Mastery — Quattro Squad</p>
+  <div class="foot-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+// ── STATE ──
+let country='usa', niche='Student Discount', tone='gen-z', tab='gen';
+let lastHook='', lastRef='', lastComments=[];
+let usedHistory=[];
+
+// ── TONE GUIDES ──
+const TONES={
+  'gen-z':`Gen Z TikTok native. Slang: "ngl","fr","no way","lowkey","bestie","bro","not me","slay","giving". Chaotic lowercase energy. Short punchy reactions. Double punctuation "???" normal. Emojis sparingly: 😭💀🫡`,
+  'mom':`Mom energy. Warm but genuinely amazed. References kids, household budget, grocery runs, "as a mom of 3 this". Slightly older writing but casual. Uses "omg","honestly","I swear","thank you for this". Emojis: 🙌❤️😭`,
+  'hustle':`Hustle-bro energy. References income, grinding, "this is actually smart","bro just put me on". Semi-serious, calculated excitement. Not hype — just smart.`,
+  'skeptic':`Starts skeptical, becomes convinced. Arc: "this seems too good" → "ok I actually tried it". Uses "I thought this was cap but...","had to double check","lowkey thought this was fake".`,
+  'hype':`Pure hype energy. Maximum excitement. Short reactions. "BRO","WAIT","NO WAY". Uses caps for emphasis. Very short sentences. Energy cranked to 10.`
+};
+
+// ── NICHE GUIDES ──
+const NICHES={
+  'Student Discount':`Student discount niche. Comments reference: being broke, tuition stress, campus life, "why didn't my advisor tell me this", financial relief. Mix disbelief with genuine excitement.`,
+  'Caption Method':`CAPTION METHOD — SPECIAL RULES:
+This is emotional story-time content. Long captions. Personal stories. Transformation. Drama.
+Comments MUST feel like real people reacting to a story they may or may not have fully read:
+- Lazy reader reactions: "not reading all that but did it work 😭"
+- Emotional story reactions: "why did this make me emotional", "the part where they said [vague reference] I felt that"
+- Curiosity/engagement: "someone summarize pls","wait what happened at the end"
+- Convinced readers: "ok I read the whole thing and wow"
+NEVER write deal/discount comments for Caption Method. These are human STORY reactions only.`,
+  'Ex Employee':`Ex-employee reveal content. Comments: insider knowledge, "they really don't want you knowing this", corporate secrets, brave to post this, "as someone who worked there".`,
+  'Retail Corporations':`Retail hacks. References: Walmart, Target, Costco, weekly shopping bills, "groceries are insane rn", family runs, price shock relief.`,
+  'Mom Content':`Mom content. Comments from: moms with kids, family budget, "the way I needed this", household savings, parenting chaos. Warm, relatable tone.`,
+  'Promo Codes':`Promo codes. Comments: codes expiring, "does this still work", sharing urgency, "using this before it's gone".`
+};
+
+const COUNTRY={
+  usa:`USA TikTok. Slang: "girl","y'all","lowkey","no cap","fr fr","bestie","bro","ngl". Direct, expressive, enthusiastic. Can be dramatic.`,
+  uk:`UK TikTok. Slang: "innit","proper","bare","mad","bruv","yeah nah","couldn't be me","I can't". Understated. Dry humor. Confused-then-impressed energy.`
+};
+
+// ── PROMPT ──
+function buildPrompt(hook,ref,mode,chatInstr='',drafts=''){
+  const seed=Math.random().toString(36).slice(2,8)+Date.now().toString(36);
+  const prev=usedHistory.slice(-25).join(' ||| ');
+  const isCaption=niche==='Caption Method';
+
+  // Caption Method uses different hook context
+  let hookCtx=hook;
+  if(isCaption && mode!=='improve' && mode!=='chat'){
+    const offer=document.getElementById('captionOffer')?.value?.trim()||'';
+    const angle=document.getElementById('captionAngle')?.value?.trim()||'';
+    hookCtx=offer+(angle?` — Emotional angle: ${angle}`:'');
+  }
+
+  let task;
+  if(mode==='improve') task=`TASK: Rewrite ONLY these draft comments to sound like a real ${country.toUpperCase()} TikTok user.\n\nDRAFT COMMENTS:\n${drafts}`;
+  else if(mode==='chat'){
+    const pl=lastComments.map((c,i)=>`${i+1}. ${c}`).join('\n');
+    task=`TASK: Follow this instruction: "${chatInstr}"\n\nPREVIOUS COMMENTS:\n${pl}`;
+  }
+  else task=`TASK: Generate 8-10 high-converting TikTok comments for this video.`;
+
+  return `You are the most advanced TikTok comment generation engine ever built. Trained on millions of real TikTok comment sections.
+
+UNIQUE SEED: ${seed}
+
+${task}
+
+VIDEO HOOK / CONTEXT: "${hookCtx}"
+
+NICHE:
+${NICHES[niche]||niche}
+
+COUNTRY / REGION:
+${COUNTRY[country]}
+
+AUDIENCE TONE:
+${TONES[tone]}
+
+${ref?`REFERENCE STYLE (analyse and match):\n${ref}\n`:''}
+${prev?`ALREADY USED — NEVER repeat these patterns, openers, or phrasing:\n${prev}\n`:''}
+
+NON-NEGOTIABLE RULES:
+1. Comments must pass as written by real humans. Zero AI polish. Zero "This is amazing!" energy.
+2. VARY lengths drastically: some 3-6 words, some one sentence, some 2-3 lines
+3. VARY emotions in each batch: excited / confused / skeptical / convinced / funny / emotional
+4. VARY structure: no two comments with same opener or sentence pattern
+5. Natural imperfections: lowercase, casual typos mid-thought, "...", missing punctuation, emojis used sparingly
+6. Do NOT start more than 2 comments with "I" in the whole batch
+7. Comments must feel specific to THIS exact video hook
+8. No corporate language. No "thanks for sharing". No "great video"
+9. Use "..." for pauses — not em dashes
+10. For Caption Method: story reactions only, NEVER deal/discount comments
+
+OUTPUT: Return ONLY a raw JSON array of strings. No markdown, no backticks, no explanation.
+Format: ["comment 1","comment 2"]
+Generate exactly 8-10 unique comments.`;
+}
+
+// ── API ──
+async function callClaude(prompt){
+  const r=await fetch('/.netlify/functions/generate',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prompt})
+  });
+  if(!r.ok) throw new Error('Server error '+r.status);
+  const d=await r.json();
+  if(d.error) throw new Error(d.error);
+  const raw=d.content.map(b=>b.text||'').join('');
+  const clean=raw.replace(/```json|```/g,'').trim();
+  const arr=JSON.parse(clean);
+  if(!Array.isArray(arr)) throw new Error('not array');
+  return arr.filter(s=>typeof s==='string'&&s.length>3);
+}
+// ── RENDER ──
+function render(comments){
+  lastComments=comments;
+  const list=document.getElementById('commentList');
+  list.innerHTML='';
+  comments.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='ci';
+    d.innerHTML=`<span class="ci-text">${esc(t)}</span>
+      <button class="ci-copy" onclick="copyText(this.previousElementSibling.textContent)" title="Copy">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+      </button>`;
+    list.appendChild(d);
+  });
+  document.getElementById('resultsArea').classList.add('show');
+}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── GENERATE ──
+async function handleGenerate(){
+  const user=getUser(); const fu=getFree();
+  if(!user&&fu>=1){document.getElementById('lockBanner').classList.remove('hidden');openAuth('register');return;}
+
+  const isImprove=tab==='improve';
+  const isCaption=niche==='Caption Method'&&!isImprove;
+  let hook;
+
+  if(isCaption){
+    hook=document.getElementById('captionOffer')?.value?.trim()||'';
+    if(!hook){toast('Please describe the offer or story');return;}
+  } else if(isImprove){
+    hook=document.getElementById('hookImprove').value.trim();
+    if(!hook){toast('Please enter your video hook');return;}
+  } else {
+    hook=document.getElementById('hookGen').value.trim();
+    if(!hook){toast('Please enter your video hook');return;}
+  }
+
+  const drafts=isImprove?document.getElementById('draftComments').value.trim():'';
+  if(isImprove&&!drafts){toast('Please enter your draft comments');return;}
+
+  const ref=document.getElementById('refGen')?.value?.trim()||'';
+  lastHook=hook; lastRef=ref;
+
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true; btn.textContent='Generating...';
+  document.getElementById('loadingArea').classList.add('show');
+  document.getElementById('resultsArea').classList.remove('show');
+  document.getElementById('lockBanner').classList.add('hidden');
+
+  try{
+    const prompt=buildPrompt(hook,ref,isImprove?'improve':'generate','',drafts);
+    const comments=await callClaude(prompt);
+    usedHistory.push(...comments.slice(0,4));
+    if(usedHistory.length>80)usedHistory=usedHistory.slice(-80);
+    render(comments);
+    logHook(hook, isImprove?'improve':'generate');
+    if(!user){incFree();updateUI();}
+  }catch(e){console.error(e);toast('Error generating — try again');}
+  finally{btn.disabled=false;btn.textContent='✦ Generate Comments';document.getElementById('loadingArea').classList.remove('show');}
+}
+
+// ── CHAT ──
+function pc(t){document.getElementById('chatInput').value=t;document.getElementById('chatInput').focus();}
+async function sendChat(){
+  const user=getUser();const fu=getFree();
+  if(!user&&fu>=1){openAuth('register');return;}
+  const instr=document.getElementById('chatInput').value.trim();
+  if(!instr){toast('Type an instruction first');return;}
+  if(!lastHook){toast('Generate comments first');return;}
+  document.getElementById('chatInput').value='';
+  document.getElementById('loadingArea').classList.add('show');
+  document.getElementById('resultsArea').classList.remove('show');
+  try{
+    const comments=await callClaude(buildPrompt(lastHook,lastRef,'chat',instr));
+    usedHistory.push(...comments.slice(0,4));
+    render(comments);
+    logHook(lastHook,'chat: '+instr.slice(0,40));
+    if(!user){incFree();updateUI();}
+  }catch(e){toast('Error — try again');}
+  finally{document.getElementById('loadingArea').classList.remove('show');}
+}
+
+// ── COPY ──
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('Copied!'));}
+function copyAll(){
+  const t=[...document.querySelectorAll('.ci-text')].map(e=>e.textContent).join('\n\n');
+  navigator.clipboard.writeText(t).then(()=>toast('All comments copied!'));
+}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── SILENT HOOK LOGGER → Supabase ──
+async function logHook(hookText, type){
+  try{
+    await sb.from('hooks_log').insert({
+      hook: hookText,
+      niche: niche,
+      tone: tone,
+      country: country,
+      type: type||'generate',
+      username: getUser()||'guest'
+    });
+  }catch(e){}
+}
+
+// ── UI ──
+function setCountry(c){
+  country=c;
+  document.getElementById('tog-usa').classList.toggle('active',c==='usa');
+  document.getElementById('tog-uk').classList.toggle('active',c==='uk');
+}
+function setNiche(el){
+  document.querySelectorAll('.npill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  niche=el.dataset.niche;
+  const isCap=niche==='Caption Method';
+  document.getElementById('captionBlock').classList.toggle('show',isCap);
+  // hide/show video hook in gen tab
+  const hg=document.getElementById('hookGenGroup');
+  if(hg)hg.style.display=isCap?'none':'block';
+}
+document.querySelectorAll('.tpill').forEach(p=>{
+  p.addEventListener('click',function(){
+    document.querySelectorAll('.tpill').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    tone=this.dataset.tone;
+  });
+});
+function switchTab(t,el){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-gen').classList.toggle('hidden',t!=='gen');
+  document.getElementById('tab-improve').classList.toggle('hidden',t!=='improve');
+}
+
+// ── SUPABASE ──
+const SB_URL = 'https://toyueqrbrwxvoqdreutz.supabase.co';
+const SB_KEY = 'sb_publishable_bnv9XuZmLCvz43g9_r-jIw_begweDRC';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+// Session stored locally (just username)
+function getUser(){return localStorage.getItem('vcm_user')||null;}
+function setUser(u){localStorage.setItem('vcm_user',u);}
+function clearUser(){localStorage.removeItem('vcm_user');}
+function getFree(){return parseInt(localStorage.getItem('vcm_free')||'0');}
+function incFree(){localStorage.setItem('vcm_free',String(getFree()+1));}
+
+function openAuth(t){
+  document.getElementById('authOverlay').classList.remove('hidden');
+  switchAuthTab(t||'login');
+  document.getElementById('authMsg').textContent='';
+}
+function closeAuth(){document.getElementById('authOverlay').classList.add('hidden');document.body.style.overflow='';}
+
+function switchAuthTab(t){
+  ['li','reg','rst'].forEach(id=>{
+    document.getElementById('atab-'+id).classList.toggle('active',
+      (t==='login'&&id==='li')||(t==='register'&&id==='reg')||(t==='reset'&&id==='rst'));
+    document.getElementById('form-'+(id==='li'?'login':id==='reg'?'register':'reset'))
+      .classList.toggle('hidden',
+        !((t==='login'&&id==='li')||(t==='register'&&id==='reg')||(t==='reset'&&id==='rst')));
+  });
+  document.getElementById('authMsg').textContent='';
+}
+
+function setMsg(m,type='err'){
+  const el=document.getElementById('authMsg');
+  el.textContent=m;el.className='auth-msg '+(type==='ok'?'ok':'err');
+}
+
+async function doLogin(){
+  const u=document.getElementById('li-u').value.trim();
+  const p=document.getElementById('li-p').value;
+  if(!u||!p){setMsg('Fill in all fields');return;}
+  setMsg('Logging in...','ok');
+  try{
+    const {data,error}=await sb.from('users')
+      .select('username,password')
+      .eq('username',u)
+      .single();
+    if(error||!data){setMsg('Account not found — sign up first');return;}
+    if(data.password!==btoa(p)){setMsg('Wrong password');return;}
+    setUser(u);
+    setMsg('Welcome back, '+u+'!','ok');
+    setTimeout(()=>{closeAuth();updateUI();},700);
+  }catch(e){setMsg('Connection error — try again');}
+}
+
+async function doRegister(){
+  const u=document.getElementById('reg-u').value.trim();
+  const p=document.getElementById('reg-p').value;
+  const p2=document.getElementById('reg-p2').value;
+  if(!u||!p||!p2){setMsg('Fill in all fields');return;}
+  if(u.length<3){setMsg('Username must be at least 3 characters');return;}
+  if(p.length<6){setMsg('Password must be at least 6 characters');return;}
+  if(p!==p2){setMsg('Passwords do not match');return;}
+  setMsg('Creating account...','ok');
+  try{
+    // Check if username taken
+    const {data:existing}=await sb.from('users').select('username').eq('username',u).single();
+    if(existing){setMsg('Username already taken — try another');return;}
+    const {error}=await sb.from('users').insert({username:u,password:btoa(p)});
+    if(error){setMsg('Error creating account — try again');return;}
+    setUser(u);
+    setMsg('Account created! Welcome '+u+' 🎉','ok');
+    setTimeout(()=>{closeAuth();updateUI();},800);
+  }catch(e){setMsg('Connection error — try again');}
+}
+
+async function doReset(){
+  const u=document.getElementById('rst-u').value.trim();
+  const p=document.getElementById('rst-p').value;
+  const p2=document.getElementById('rst-p2').value;
+  if(!u||!p||!p2){setMsg('Fill in all fields');return;}
+  if(p.length<6){setMsg('Password must be at least 6 characters');return;}
+  if(p!==p2){setMsg('Passwords do not match');return;}
+  setMsg('Updating password...','ok');
+  try{
+    const {data,error}=await sb.from('users').select('username').eq('username',u).single();
+    if(error||!data){setMsg('Account not found — sign up first');return;}
+    const {error:upErr}=await sb.from('users').update({password:btoa(p)}).eq('username',u);
+    if(upErr){setMsg('Error updating — try again');return;}
+    setMsg('Password updated! You can now log in.','ok');
+    setTimeout(()=>switchAuthTab('login'),1500);
+  }catch(e){setMsg('Connection error — try again');}
+}
+
+function doLogout(){clearUser();updateUI();toast('Signed out');}
+
+function updateUI(){
+  const u=getUser();
+  document.getElementById('authBtn').classList.toggle('hidden',!!u);
+  document.getElementById('userChip').classList.toggle('hidden',!u);
+  document.getElementById('logoutBtn').classList.toggle('hidden',!u);
+  if(u)document.getElementById('uName').textContent=u;
+  const fu=getFree();
+  document.getElementById('freeCount').textContent=Math.max(0,1-fu);
+  document.getElementById('freeStrip').classList.toggle('hidden',!!u||fu>=1);
+  document.getElementById('lockBanner').classList.add('hidden');
+}
+
+// ── STAT COUNTERS ──
+function animCount(el,target,suffix,dur=1500){
+  const start=performance.now();
+  const isF=!Number.isInteger(target);
+  function step(now){
+    const p=Math.min((now-start)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    const cur=target*e;
+    el.textContent=(isF?cur.toFixed(1):Math.round(cur))+(suffix||'');
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+let statsTriggered=false;
+function triggerStats(){
+  if(statsTriggered)return;statsTriggered=true;
+  animCount(document.getElementById('s1'),14000,'+',1800);
+  animCount(document.getElementById('s2'),3,'x',1200);
+  animCount(document.getElementById('s3'),98,'%',1400);
+  animCount(document.getElementById('s4'),6,'',900);
+  animCount(document.getElementById('s5'),0,'%',600);
+}
+
+// ── SCROLL OBSERVER ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('vis');
+      if(e.target.id==='statsRow')triggerStats();
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+// ── OVERLAY BACKDROP CLOSE ──
+function handleOverlayClick(e,id){
+  if(e.target===document.getElementById(id)){
+    if(id==='authOverlay') closeAuth();
+    else closeAdminLogin();
+  }
+}
+
+// ── DROPDOWN ──
+function toggleDropdown(){
+  const m=document.getElementById('dropMenu');
+  m.classList.toggle('hidden');
+}
+function closeDropdown(){
+  document.getElementById('dropMenu').classList.add('hidden');
+}
+// Close if clicking outside
+document.addEventListener('click',function(e){
+  const dd=document.getElementById('navDropdown');
+  if(dd && !dd.contains(e.target)) closeDropdown();
+});
+
+// ── ADMIN LOGIN ──
+const _AP = 'welcome';
+function openAdminLogin(){
+  document.getElementById('adminOverlay').classList.remove('hidden');
+  document.getElementById('admin-p').value='';
+  document.getElementById('adminMsg').textContent='';
+  setTimeout(()=>document.getElementById('admin-p').focus(),80);
+}
+function closeAdminLogin(){
+  document.getElementById('adminOverlay').classList.add('hidden');
+}
+function doAdminLogin(){
+  const pw=document.getElementById('admin-p').value;
+  if(pw===_AP){
+    closeAdminLogin();
+    window.location.href='admin.html';
+  } else {
+    const el=document.getElementById('adminMsg');
+    el.textContent='Wrong password.';el.className='auth-msg err';
+    document.getElementById('admin-p').value='';
+    setTimeout(()=>{if(el)el.textContent='';},2500);
+  }
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',async ()=>{
+  // ── SEED OWNER ACCOUNT IN SUPABASE (runs once, safe to repeat) ──
+  try{
+    const {data}=await sb.from('users').select('username').eq('username','Welcome').single();
+    if(!data){
+      await sb.from('users').insert({username:'Welcome',password:btoa('270027123mM@')});
+    }
+  }catch(e){}
+
+  const u=getUser();const fu=getFree();
+  if(!u&&fu>=1){
+    openAuth('register');
+  } else {
+    closeAuth();
+  }
+  updateUI();
+  document.getElementById('authOverlay').addEventListener('click',function(e){
+    if(e.target===this&&getUser())closeAuth();
+  });
+});
+</script>
+</body>
+</html>
